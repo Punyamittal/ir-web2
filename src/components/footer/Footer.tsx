@@ -46,7 +46,8 @@ export default function Footer({
           height={724}
           className="h-auto w-full select-none"
           sizes="100vw"
-          priority={false}
+          // eager: loaded behind the splash so the footer art is ready when the site opens
+          loading="eager"
         />
       </div>
 

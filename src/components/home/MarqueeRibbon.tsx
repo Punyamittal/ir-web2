@@ -35,11 +35,11 @@ export default function MarqueeRibbon() {
         />
       </div>
       <p className="sr-only">
-        Exchange, research, dual degrees — start from Chennai.
+        ITP, SAP, research — start from Chennai.
       </p>
       <div className="pt-2 md:pt-4">
         <CurvedLoop
-          marqueeText="Exchange  Research  Dual Degrees  Start from Chennai"
+          marqueeText="ITP  SAP  Research  Start from Chennai"
           separator="·"
           shape="line"
           speed={1.1}

@@ -188,6 +188,47 @@
   opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0.05 0 0 0 0 0.25 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
+  /* Own compositor layer: painted once, then only composited, never repainted on scroll. */
+  will-change: transform;
+  transform: translateZ(0);
+  contain: strict;
+}
+
+/* Splash screen (see SplashLoader.tsx). Same colour as the hero, so it hands over seamlessly. */
+.splash-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0d11;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s ease;
+  /* Safety net if JavaScript never runs: hide on its own after 15 s. */
+  animation: splash-auto-hide 0.5s ease 15s forwards;
+}
+
+.splash-loader.is-fading {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes splash-auto-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Grain is decoration: skip it on phones / low-power devices where every layer costs. */
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+  .paper-grain {
+    display: none;
+  }
 }
 
 @media print {

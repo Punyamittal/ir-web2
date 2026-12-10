@@ -5,6 +5,8 @@ import type {
   GeometryObject,
   Topology,
 } from "topojson-specification";
+// Low-detail outlines: already loaded for the globe, so a country close-up costs no download.
+import countries110 from "world-atlas/countries-110m.json";
 
 import type { LonLat } from "./land-dots";
 import { ISO2_TO_NUMERIC } from "./types";
@@ -17,14 +19,11 @@ type TopoCache = {
 };
 
 const countries50Cache: TopoCache = { topo: null, loading: null };
-const countries10Cache: TopoCache = { topo: null, loading: null };
 const featureCache = new Map<string, GeoJSON.Feature | null>();
 const dotsCache = new Map<string, LonLat[]>();
 
 const CDN_50 =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
-const CDN_10 =
-  "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-10m.json";
 
 async function loadFromCdn(cdn: string): Promise<CountriesTopo> {
   const res = await fetch(cdn, { cache: "force-cache" });
@@ -53,27 +52,6 @@ export async function loadCountries50m(): Promise<CountriesTopo> {
   return countries50Cache.loading;
 }
 
-/** 10m countries — detailed coastline; still extract one country only. */
-export async function loadCountries10m(): Promise<CountriesTopo> {
-  if (countries10Cache.topo) return countries10Cache.topo;
-  if (countries10Cache.loading) return countries10Cache.loading;
-
-  countries10Cache.loading = (async () => {
-    try {
-      const mod = await import("world-atlas/countries-10m.json");
-      countries10Cache.topo = (mod.default ?? mod) as unknown as CountriesTopo;
-      return countries10Cache.topo;
-    } catch {
-      countries10Cache.topo = await loadFromCdn(CDN_10);
-      return countries10Cache.topo;
-    } finally {
-      countries10Cache.loading = null;
-    }
-  })();
-
-  return countries10Cache.loading;
-}
-
 export function countryFeatureFromTopo(
   topo: CountriesTopo,
   countryCode: string,
@@ -94,21 +72,21 @@ export function countryFeatureFromTopo(
 export async function getDetailedCountryFeature(
   countryCode: string,
 ): Promise<GeoJSON.Feature | null> {
-  const cacheKey = `10m:${countryCode}`;
+  const cacheKey = `detail:${countryCode}`;
   if (featureCache.has(cacheKey)) return featureCache.get(cacheKey)!;
 
-  // Prefer 10m coastline; fall back to 50m if the heavy file fails.
-  try {
-    const topo10 = await loadCountries10m();
-    const feat10 = countryFeatureFromTopo(topo10, countryCode);
-    if (feat10) {
-      featureCache.set(cacheKey, feat10);
-      return feat10;
-    }
-  } catch {
-    /* fall through */
+  // Low-detail (110m) outline first. The old 10m coastline was a 3.7 MB download and made dot
+  // filling ~100x slower (minutes for the USA); at dot spacing the extra coastline isn't visible.
+  const feat110 = countryFeatureFromTopo(
+    countries110 as unknown as CountriesTopo,
+    countryCode,
+  );
+  if (feat110) {
+    featureCache.set(cacheKey, feat110);
+    return feat110;
   }
 
+  // Small countries (e.g. Singapore) don't exist at 110m: use the 50m file for those only.
   const topo50 = await loadCountries50m();
   const feat50 = countryFeatureFromTopo(topo50, countryCode);
   featureCache.set(cacheKey, feat50);
@@ -147,35 +125,58 @@ export async function sampleCountryDots(
   const hit = dotsCache.get(key);
   if (hit) return hit;
 
-  let [minLon, minLat, maxLon, maxLat] = featureBBox(countryFeature);
-  if (clip) {
-    minLon = Math.max(minLon, clip[0]);
-    minLat = Math.max(minLat, clip[1]);
-    maxLon = Math.min(maxLon, clip[2]);
-    maxLat = Math.min(maxLat, clip[3]);
-  }
-
   const pts: LonLat[] = [];
   let ops = 0;
 
-  for (let lat = minLat; lat <= maxLat; lat += stepDeg) {
-    const cos = Math.cos((lat * Math.PI) / 180);
-    const lngStep = stepDeg / Math.max(0.45, cos);
-    for (let lng = minLon; lng <= maxLon; lng += lngStep) {
-      const p: LonLat = [lng, lat];
-      if (geoContains(countryFeature, p)) {
-        pts.push(p);
-        if (pts.length >= maxDots) {
-          dotsCache.set(key, pts);
-          return pts;
+  // Fill each landmass inside its own box. Scanning one box around the whole country made the
+  // USA (Alaska + Aleutians cross the date line) sweep the entire globe.
+  for (const part of splitPolygons(countryFeature)) {
+    let [minLon, minLat, maxLon, maxLat] = featureBBox(part);
+    if (clip) {
+      minLon = Math.max(minLon, clip[0]);
+      minLat = Math.max(minLat, clip[1]);
+      maxLon = Math.min(maxLon, clip[2]);
+      maxLat = Math.min(maxLat, clip[3]);
+    }
+    if (minLon > maxLon || minLat > maxLat) continue;
+
+    for (let lat = minLat; lat <= maxLat; lat += stepDeg) {
+      const cos = Math.cos((lat * Math.PI) / 180);
+      const lngStep = stepDeg / Math.max(0.45, cos);
+      for (let lng = minLon; lng <= maxLon; lng += lngStep) {
+        const p: LonLat = [lng, lat];
+        if (geoContains(part, p)) {
+          pts.push(p);
+          if (pts.length >= maxDots) {
+            dotsCache.set(key, pts);
+            return pts;
+          }
         }
+        if (++ops % 450 === 0) await yieldToMain();
       }
-      if (++ops % 450 === 0) await yieldToMain();
     }
   }
 
   dotsCache.set(key, pts);
   return pts;
+}
+
+/** One feature per polygon, biggest box first so the mainland gets dots before small islands. */
+function splitPolygons(feat: GeoJSON.Feature): GeoJSON.Feature[] {
+  const g = feat.geometry;
+  if (!g || g.type !== "MultiPolygon") return [feat];
+  const parts = g.coordinates.map(
+    (coordinates): GeoJSON.Feature => ({
+      type: "Feature",
+      properties: {},
+      geometry: { type: "Polygon", coordinates },
+    }),
+  );
+  const area = (f: GeoJSON.Feature) => {
+    const [a, b, c, d] = featureBBox(f);
+    return (c - a) * (d - b);
+  };
+  return parts.sort((x, y) => area(y) - area(x));
 }
 
 /** Two-pass detail: country fill, then extra-dense campus patch. */

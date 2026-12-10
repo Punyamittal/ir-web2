@@ -3,9 +3,11 @@
  * Includes dense Germany (12+) and Munich (4+) for clustering tests.
  */
 
+import { itpPartners } from "./itp-partners";
+
 export type ProgramType =
   | "Semester Exchange"
-  | "Dual Degree"
+  | "ITP"
   | "Summer School"
   | "Research"
   | "Faculty Exchange";
@@ -21,7 +23,9 @@ export type Partner = {
   lat: number;
   lng: number;
   types: ProgramType[];
-  since: number;
+  since?: number;
+  /** ITP pathways offered with this partner (program and year structure, e.g. 2+2). */
+  itp?: { program: string; structure?: string }[];
   website?: string;
   logoUrl?: string;
   /** Campus / college photos shown when this partner is selected. */
@@ -31,18 +35,18 @@ export type Partner = {
 
 /** Curated campus / university stills (Unsplash). Assigned per partner when `photos` is empty. */
 const CAMPUS_PHOTO_POOL = [
-  "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1607230357672-f04a0b5bafc0?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1592280771190-3e2e4d571952?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1519452575418-931f0c1d5a1c?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1576495199011-eb94736d05d6?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1492538368677-f10b0e0e1f1f?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?auto=format&fit=crop&w=1200&q=80",
-  "https://images.unsplash.com/photo-1613896527026-f195d5c818ed?auto=format&fit=crop&w=1200&q=80",
+  "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1607230357672-f04a0b5bafc0?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1592280771190-3e2e4d571952?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1519452575418-931f0c1d5a1c?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1576495199011-eb94736d05d6?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1492538368677-f10b0e0e1f1f?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?auto=format&fit=crop&w=800&q=75",
+  "https://images.unsplash.com/photo-1613896527026-f195d5c818ed?auto=format&fit=crop&w=800&q=75",
 ] as const;
 
 function hashId(id: string): number {
@@ -63,13 +67,13 @@ export function getPartnerPhotos(partner: Partner, count = 3): string[] {
 export const PROGRAM_FILTERS = [
   { id: "all", label: "All" },
   { id: "Semester Exchange", label: "Exchange" },
-  { id: "Dual Degree", label: "Dual Degree" },
+  { id: "ITP", label: "ITP" },
   { id: "Summer School", label: "Summer" },
   { id: "Research", label: "Research" },
   { id: "Faculty Exchange", label: "Faculty" },
 ] as const;
 
-export const partners: Partner[] = [
+const placeholderPartners: Partner[] = [
   // ——— Germany (dense) ———
   {
     id: "tum",
@@ -81,7 +85,7 @@ export const partners: Partner[] = [
     city: "Munich",
     lat: 48.149,
     lng: 11.568,
-    types: ["Semester Exchange", "Research", "Dual Degree"],
+    types: ["Semester Exchange", "Research"],
     since: 2016,
     website: "#",
     quote: {
@@ -170,7 +174,7 @@ export const partners: Partner[] = [
     city: "Aachen",
     lat: 50.778,
     lng: 6.078,
-    types: ["Semester Exchange", "Dual Degree", "Research"],
+    types: ["Semester Exchange", "Research"],
     since: 2014,
     website: "#",
   },
@@ -261,34 +265,6 @@ export const partners: Partner[] = [
 
   // ——— Other countries ———
   {
-    id: "nus",
-    name: "PLACEHOLDER: National University of Singapore",
-    shortName: "NUS",
-    country: "Singapore",
-    countryCode: "SG",
-    continent: "Asia",
-    city: "Singapore",
-    lat: 1.2966,
-    lng: 103.7764,
-    types: ["Semester Exchange", "Research", "Summer School"],
-    since: 2013,
-    website: "#",
-  },
-  {
-    id: "ntu",
-    name: "PLACEHOLDER: Nanyang Technological University",
-    shortName: "NTU",
-    country: "Singapore",
-    countryCode: "SG",
-    continent: "Asia",
-    city: "Singapore",
-    lat: 1.3483,
-    lng: 103.6831,
-    types: ["Semester Exchange", "Dual Degree"],
-    since: 2015,
-    website: "#",
-  },
-  {
     id: "tokyo",
     name: "PLACEHOLDER: University of Tokyo",
     shortName: "UTokyo",
@@ -368,7 +344,7 @@ export const partners: Partner[] = [
     city: "Paris",
     lat: 48.854,
     lng: 2.3285,
-    types: ["Semester Exchange", "Dual Degree"],
+    types: ["Semester Exchange"],
     since: 2015,
     website: "#",
   },
@@ -412,20 +388,6 @@ export const partners: Partner[] = [
     lng: -123.246,
     types: ["Semester Exchange", "Summer School"],
     since: 2016,
-    website: "#",
-  },
-  {
-    id: "unsw",
-    name: "PLACEHOLDER: UNSW Sydney",
-    shortName: "UNSW",
-    country: "Australia",
-    countryCode: "AU",
-    continent: "Oceania",
-    city: "Sydney",
-    lat: -33.9173,
-    lng: 151.231,
-    types: ["Semester Exchange", "Dual Degree"],
-    since: 2013,
     website: "#",
   },
   {
@@ -494,8 +456,10 @@ export const partners: Partner[] = [
     city: "Seoul",
     lat: 37.46,
     lng: 126.95,
-    types: ["Semester Exchange", "Dual Degree"],
+    types: ["Semester Exchange"],
     since: 2017,
     website: "#",
   },
 ];
+
+export const partners: Partner[] = [...itpPartners, ...placeholderPartners];

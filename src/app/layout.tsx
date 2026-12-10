@@ -5,6 +5,7 @@ import {
   IBM_Plex_Mono,
   Inter,
 } from "next/font/google";
+import SplashLoader from "@/components/ui/SplashLoader";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Subtle paper grain: a small pre-rendered tile (see .paper-grain in globals.css).
             A full-screen live feTurbulence filter with a blend mode repainted on every scroll frame. */}
         <div className="paper-grain" aria-hidden />
+        <SplashLoader />
         {children}
       </body>
     </html>

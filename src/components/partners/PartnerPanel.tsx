@@ -135,7 +135,8 @@ export default function PartnerPanel({
                             {displayName(p.name)}
                           </span>
                           <span className="mt-0.5 block font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-wider text-fg-muted">
-                            {p.shortName} · since {p.since}
+                            {p.shortName}
+                            {p.since ? ` · since ${p.since}` : p.itp?.[0]?.structure ? ` · ITP ${p.itp[0].structure}` : ""}
                           </span>
                         </button>
                       </li>
@@ -159,7 +160,8 @@ export default function PartnerPanel({
                   Partner
                 </span>
                 <span className="rounded-full border border-accent bg-bg/90 px-2 py-1 font-[family-name:var(--font-mono)] text-[8px] uppercase text-accent backdrop-blur-sm">
-                  {selected.city} · {selected.since}
+                  {selected.city}
+                  {selected.since ? ` · ${selected.since}` : ""}
                 </span>
               </div>
               <div className="mb-4 flex size-12 items-center justify-center border-2 border-line-strong font-[family-name:var(--font-mono)] text-xs">
@@ -178,6 +180,31 @@ export default function PartnerPanel({
                   </span>
                 ))}
               </div>
+
+              {selected.itp && selected.itp.length > 0 && (
+                <div className="mt-5">
+                  <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-accent">
+                    International Transfer Program
+                  </p>
+                  <ul className="mt-2 divide-y divide-line border-y border-line">
+                    {selected.itp.map((path) => (
+                      <li
+                        key={path.program}
+                        className="flex items-baseline justify-between gap-3 py-2"
+                      >
+                        <span className="text-sm leading-snug text-heading">
+                          {path.program}
+                        </span>
+                        {path.structure && (
+                          <span className="shrink-0 font-[family-name:var(--font-mono)] text-[11px] text-accent">
+                            {path.structure}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <p className="mt-5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-fg-muted">
                 Campus photos are shown in the map panel →

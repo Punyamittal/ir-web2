@@ -43,4 +43,8 @@ export const ISO2_TO_NUMERIC: Record<string, string> = {
   BR: "076",
   EG: "818",
   KR: "410",
+  US: "840",
+  SE: "752",
+  BE: "056",
+  NZ: "554",
 };

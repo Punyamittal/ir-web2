@@ -52,6 +52,18 @@ export default function About() {
                     <p className="mt-1 text-sm text-fg-muted">
                       {displayText(p.description)}
                     </p>
+                    {p.points.length > 0 && (
+                      <ul className="mt-3 flex flex-wrap gap-2">
+                        {p.points.map((pt) => (
+                          <li
+                            key={pt}
+                            className="border border-line-strong px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-heading"
+                          >
+                            {pt}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}

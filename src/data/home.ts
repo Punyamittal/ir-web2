@@ -14,10 +14,10 @@ export const chapters = [
 ] as const;
 
 export const impactStats = [
-  { id: "partners", value: 48, suffix: "+", label: "Partner Universities" },
+  { id: "partners", value: 300, suffix: "+", label: "Partner Universities" },
   { id: "countries", value: 22, suffix: "", label: "Countries" },
   { id: "students", value: 320, suffix: "+", label: "Students Sent Abroad" },
-  { id: "research", value: 35, suffix: "+", label: "Joint Research Projects" },
+  { id: "international", value: 360, suffix: "+", label: "International Students on Campus" },
 ] as const;
 
 export const aboutContent = {
@@ -25,27 +25,45 @@ export const aboutContent = {
   heading: ["Your bridge from Chennai", "to the world"],
   paragraphs: [
     // PLACEHOLDER — replace with official mission copy
-    "PLACEHOLDER: The Office of International Relations at VIT Chennai connects students and faculty with universities across continents through exchanges, dual degrees, and collaborative research.",
+    "PLACEHOLDER: The Office of International Relations at VIT Chennai connects students and faculty with universities across continents through the International Transfer Program, the Semester Abroad Program, international admissions, and collaborative research.",
     "PLACEHOLDER: From nomination letters to landing support, we guide every step so global opportunities feel close to home.",
   ],
   pillars: [
     {
       id: "mobility",
       title: "Student Mobility",
-      description: "PLACEHOLDER: Semesters abroad, twinning paths, and short immersions.",
+      description:
+        "Study across borders without losing a step: transfer to a partner university to finish your degree, or spend a semester abroad and bring the credits home.",
+      points: [
+        "International Transfer Program (ITP)",
+        "Semester Abroad Program (SAP)",
+        "Summer & Winter Schools",
+      ],
       icon: "plane" as const,
     },
     {
       id: "partnerships",
-      title: "Academic Partnerships",
-      description: "PLACEHOLDER: MoUs, dual degrees, and visiting faculty networks.",
+      title: "Academic Partnerships & Global Research",
+      description:
+        "MoUs with universities worldwide that open doors for students and faculty alike: visiting and adjunct faculty, joint labs, co-hosted workshops, grant proposals, and co-authored research.",
+      points: ["MoUs & partner network", "Faculty exchange", "Joint research & workshops"],
       icon: "handshake" as const,
     },
     {
-      id: "research",
-      title: "Global Research",
-      description: "PLACEHOLDER: Joint labs, workshops, and co-authored projects.",
-      icon: "flask" as const,
+      id: "admissions",
+      title: "International Admissions",
+      description:
+        "Students from around the world choose VIT Chennai for its globally benchmarked curriculum, research-led campus, and a welcoming, multicultural community. Our advisors walk you through applications, scholarships, visas, FRRO registration, and housing, so you arrive ready to learn.",
+      points: ["UG & PG admissions", "Visa & FRRO support"],
+      icon: "globe" as const,
+    },
+    {
+      id: "highlights",
+      title: "Highlights",
+      description:
+        "VIT Chennai is home to a King Sejong Institute, run with the King Sejong Institute Foundation (KSIF), a Korean language and cultural centre offering Korean classes, cultural events, and a gateway to study and work opportunities in Korea.",
+      points: ["King Sejong Institute Foundation (KSIF)", "Korean language classes", "Cultural programmes"],
+      icon: "award" as const,
     },
   ],
   director: {
@@ -71,105 +89,151 @@ export const programsContent = {
   ],
   items: [
     {
-      id: "semester-exchange",
-      title: "Semester Exchange",
+      id: "sap",
+      title: "Semester Abroad Program (SAP)",
       description:
-        "PLACEHOLDER: Spend a semester at a partner university while earning VIT credits.",
+        "Spend a semester at a partner university and transfer the credits back to your VIT Chennai degree.",
       icon: "globe" as const,
       audience: ["students"] as ProgramAudience[],
-      tags: ["1 semester", "UG / PG"],
+      route: "From MAA Chennai → Partner University",
+      duration: "1 semester",
+      class: "UG / PG",
       href: "#contact", // TODO: program detail page
     },
     {
-      id: "dual-degree",
-      title: "Dual Degree / Twinning",
+      id: "itp",
+      title: "International Transfer Program (ITP)",
       description:
-        "PLACEHOLDER: Structured 2+2 and 3+1 pathways with select partner institutions.",
+        "Begin your degree at VIT Chennai, then transfer to a partner university abroad to complete it.",
       icon: "award" as const,
       audience: ["students"] as ProgramAudience[],
-      tags: ["2+2 / 3+1", "Degree pathway"],
+      route: "From MAA Chennai → Partner University",
+      duration: "Degree pathway",
+      class: "UG",
       href: "#contact", // TODO: program detail page
     },
     {
-      id: "summer-winter",
-      title: "Summer & Winter Schools",
+      id: "summer-research",
+      title: "Summer & Winter Schools · Research Internships",
       description:
-        "PLACEHOLDER: Short, intensive programs abroad during academic breaks.",
+        "Short, intensive programs during academic breaks, or lab placements and supervised projects with partner faculty.",
       icon: "sun" as const,
-      audience: ["students"] as ProgramAudience[],
-      tags: ["2–6 weeks", "Open call"],
-      href: "#contact", // TODO: program detail page
-    },
-    {
-      id: "research-internships",
-      title: "Research Internships Abroad",
-      description:
-        "PLACEHOLDER: Lab placements and supervised projects with partner faculty.",
-      icon: "microscope" as const,
       audience: ["students", "research"] as ProgramAudience[],
-      tags: ["8–12 weeks", "Research"],
+      route: "From MAA Chennai → Partner University",
+      duration: "2–12 weeks",
+      class: "Open call · Research",
       href: "#contact", // TODO: program detail page
     },
     {
       id: "faculty-exchange",
       title: "Faculty Exchange",
       description:
-        "PLACEHOLDER: Teaching and collaborative visits for VIT Chennai faculty.",
+        "Two-way: VIT Chennai faculty teach and collaborate at partner universities, and partner faculty join us as Adjunct Faculty.",
       icon: "users" as const,
-      audience: ["faculty"] as ProgramAudience[],
-      tags: ["Short visit", "Faculty"],
+      audience: ["faculty", "research"] as ProgramAudience[],
+      route: "MAA Chennai ⇄ Partner University",
+      duration: "Short visit",
+      class: "Outbound faculty · Adjunct faculty",
       href: "#contact", // TODO: program detail page
     },
     {
-      id: "joint-research",
-      title: "Joint Research & Workshops",
+      id: "international-admissions",
+      title: "International Admissions",
       description:
-        "PLACEHOLDER: Co-hosted seminars, grant proposals, and visiting scholar weeks.",
+        "Students from around the world join VIT Chennai for UG and PG degrees, with support for visas, FRRO registration, and housing.",
       icon: "flask" as const,
-      audience: ["faculty", "research"] as ProgramAudience[],
-      tags: ["Ongoing", "Research"],
-      href: "#contact", // TODO: program detail page
+      audience: ["students"] as ProgramAudience[],
+      route: "From the World → MAA Chennai",
+      duration: "Full degree",
+      class: "UG / PG",
+      href: "#contact", // TODO: admissions page
     },
   ],
 };
 
-export const journeySteps = [
+export type JourneyStep = { id: string; title: string; description: string };
+
+export const journeyTracks = [
   {
-    id: "1",
-    title: "Explore programs",
-    description: "PLACEHOLDER: Browse partners, durations, and eligibility filters.",
+    id: "itp",
+    label: "International Transfer Program (ITP)",
+    short: "ITP",
+    steps: [
+      {
+        id: "1",
+        title: "Choose your pathway",
+        description: "Pick a partner university and the program you will transfer into.",
+      },
+      {
+        id: "2",
+        title: "Study at VIT Chennai",
+        description: "Complete the first part of your degree on a curriculum mapped to the partner.",
+      },
+      {
+        id: "3",
+        title: "Meet transfer criteria",
+        description: "Keep up your CGPA and clear the English test the partner requires.",
+      },
+      {
+        id: "4",
+        title: "Apply to the partner",
+        description: "IR helps you put together transcripts, credit mapping, and the application.",
+      },
+      {
+        id: "5",
+        title: "Offer, visa & travel",
+        description: "Accept your offer, arrange funding proof, get your student visa, and fly out.",
+      },
+      {
+        id: "6",
+        title: "Transfer & graduate",
+        description: "Finish your degree at the partner university and graduate abroad.",
+      },
+    ] as JourneyStep[],
   },
   {
-    id: "2",
-    title: "Check eligibility",
-    description: "PLACEHOLDER: Confirm CGPA, language, and department approvals.",
+    id: "sap",
+    label: "Semester Abroad Program (SAP)",
+    short: "SAP",
+    steps: [
+      {
+        id: "1",
+        title: "Pick a partner & semester",
+        description: "Browse partner universities and choose the semester that fits your plan.",
+      },
+      {
+        id: "2",
+        title: "Check eligibility & map courses",
+        description: "Confirm CGPA and language needs; map partner courses to VIT credits.",
+      },
+      {
+        id: "3",
+        title: "Apply & get nominated",
+        description: "Submit your application; IR nominates you to the partner university.",
+      },
+      {
+        id: "4",
+        title: "Acceptance letter",
+        description: "The partner confirms your place and sends your acceptance package.",
+      },
+      {
+        id: "5",
+        title: "Visa & pre-departure",
+        description: "Visa, insurance, housing, and an IR pre-departure briefing.",
+      },
+      {
+        id: "6",
+        title: "Study, return & transfer credits",
+        description: "Spend the semester abroad, come home, and bring your credits back.",
+      },
+    ] as JourneyStep[],
   },
-  {
-    id: "3",
-    title: "Apply & nominate",
-    description: "PLACEHOLDER: Submit documents; IR nominates you to the partner.",
-  },
-  {
-    id: "4",
-    title: "Selection & offer letter",
-    description: "PLACEHOLDER: Receive selection results and your offer package.",
-  },
-  {
-    id: "5",
-    title: "Visa, travel & prep",
-    description: "PLACEHOLDER: Visa guidance, insurance, housing, and briefings.",
-  },
-  {
-    id: "6",
-    title: "Study abroad & share your story",
-    description: "PLACEHOLDER: Thrive overseas, then inspire the next cohort.",
-  },
-] as const;
+];
 
 export const journeyContent = {
   eyebrow: "Chapter 03 — Your journey",
   heading: ["From application", "to arrival."],
-  steps: journeySteps,
+  tracks: journeyTracks,
 };
 
 export const storiesContent = {
@@ -244,10 +308,19 @@ export const eventsContent = {
   heading: ["Upcoming events", "and deadlines."],
   events: [
     {
+      id: "e3",
+      day: "02",
+      month: "DEC",
+      title: "PLACEHOLDER: Forthcoming Delegation Visit — EU Cluster",
+      type: "Delegation Visit" as const,
+      location: "IR Office · By invitation",
+      href: "#contact", // TODO: event registration page
+    },
+    {
       id: "e1",
       day: "12",
       month: "NOV",
-      title: "PLACEHOLDER: Fall Exchange Info Session",
+      title: "PLACEHOLDER: SAP & ITP Info Session",
       type: "Info Session" as const,
       location: "AB1 Seminar Hall · Hybrid",
       href: "#contact", // TODO: event registration page
@@ -262,15 +335,6 @@ export const eventsContent = {
       href: "#contact", // TODO: event registration page
     },
     {
-      id: "e3",
-      day: "02",
-      month: "DEC",
-      title: "PLACEHOLDER: Partner Delegation Visit — EU Cluster",
-      type: "Delegation Visit" as const,
-      location: "IR Office · By invitation",
-      href: "#contact", // TODO: event registration page
-    },
-    {
       id: "e4",
       day: "09",
       month: "DEC",
@@ -282,12 +346,94 @@ export const eventsContent = {
   ],
   deadline: {
     // PLACEHOLDER — set a real ISO deadline
-    label: "Next application deadline",
-    program: "PLACEHOLDER: Spring 2027 Semester Exchange",
+    label: "International admissions deadline",
+    program: "PLACEHOLDER: International Admissions 2027",
     // ~45 days from a fixed-ish future so countdown works in demos
     iso: "2027-01-15T23:59:59+05:30",
     href: "#contact", // TODO: application page
   },
+  // Events held so far in 2026, from the IR office list (26 Nov 2026), newest first.
+  // Photos to follow: put each in /public/events/ and set `imageUrl: "/events/<file>.jpg"`.
+  // Until then the card shows a typographic tile instead of a photo.
+  pastEvents: [
+    {
+      id: "p8",
+      day: "9",
+      month: "Oct",
+      date: "9 October 2026",
+      title: "9th International Higher Education Fair",
+      organiser: "IR Office",
+    },
+    {
+      id: "p7",
+      day: "21",
+      month: "Sep",
+      date: "21 September 2026",
+      title: "International Students Get-Together",
+      organiser: "IR Office",
+    },
+    {
+      id: "p6",
+      day: "3–4",
+      month: "Sep",
+      date: "3–4 September 2026",
+      title: "TechnoVIT",
+      organiser: "IR Office",
+      guest:
+        "Mr. Aleksandr Fomin, Consulate General of the Russian Federation in Chennai",
+    },
+    {
+      id: "p5",
+      day: "19–20",
+      month: "Aug",
+      date: "19–20 August 2026",
+      title: "Japanese Film Festival",
+      organiser: "IR Office / VSMART",
+      guest:
+        "Ms. Furuichi Reiko, Researcher and Adviser for Culture and Information, Consulate-General of Japan in Chennai",
+    },
+    {
+      id: "p4",
+      day: "17",
+      month: "Aug",
+      date: "17 August 2026",
+      title: "India Global Education Dialogues 2026",
+      organiser: "IR Office",
+    },
+    {
+      id: "p3",
+      day: "15",
+      month: "Aug",
+      date: "15 August 2026",
+      title: "Alumni Meet — International Career Expo",
+      organiser: "IR Office",
+    },
+    {
+      id: "p2",
+      day: "7–8",
+      month: "Aug",
+      date: "7–8 August 2026",
+      title: "Chennai AI Summit",
+      organiser: "IR Office",
+    },
+    {
+      id: "p1",
+      day: "23–24",
+      month: "Jul",
+      date: "23–24 July 2026",
+      title: "Korea Story Festival",
+      organiser: "IR Office / KSIF",
+    },
+  ] as {
+    id: string;
+    day: string;
+    month: string;
+    date: string;
+    title: string;
+    organiser: string;
+    guest?: string;
+    imageUrl?: string;
+  }[],
   news: [
     {
       id: "n1",
@@ -316,7 +462,7 @@ export const faqContent = {
   items: [
     {
       id: "q1",
-      question: "PLACEHOLDER: Who is eligible for semester exchange?",
+      question: "PLACEHOLDER: Who is eligible for the Semester Abroad Program (SAP)?",
       answer:
         "PLACEHOLDER: Typically UG/PG students meeting CGPA, credit, and department criteria. Exact cutoffs vary by partner and cycle.",
     },

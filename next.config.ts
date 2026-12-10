@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // AVIF first (usually 20–30% smaller than WebP), WebP as the fallback.
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: "https",

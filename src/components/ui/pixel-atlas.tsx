@@ -339,6 +339,8 @@ export function PixelAtlas({
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const inView = useInView(host, { amount: 0.1 });
+  const inViewRef = useRef(inView);
+  const loop = useRef<{ start: () => void; stop: () => void } | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [glOk, setGlOk] = useState(true);
   const [filter, setFilter] = useState<string>("all");
@@ -471,7 +473,9 @@ export function PixelAtlas({
     const H = box.h;
     const cv = canvas.current;
     if (!cv || W < 20 || H < 20) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // The shader runs per pixel over a full-screen canvas; at 2x DPR that is 4x the work for
+    // a chunky pixel-art map that looks the same at 1.5x. 1.5 keeps it crisp and halves GPU load.
+    const dpr = Math.min(1.25, window.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     const st = S.current;
@@ -758,6 +762,13 @@ export function PixelAtlas({
     let last = 0;
     let idle = 0;
     const frame = (now: number) => {
+      // While nobody is touching the map, the slow ambient tour looks the same at 30 fps:
+      // skip every other frame to halve GPU work. Full rate while hovering or dragging.
+      const active = !!st.drag || st.ptr.on || st.ptrOn.x > 0.01;
+      if (!active && last && now - last < 30) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
       sim(dt);
@@ -779,16 +790,36 @@ export function PixelAtlas({
     if (gl) drawGL();
     else draw2D();
     place();
-    if (inView) raf = requestAnimationFrame(frame);
+    // Start/stop the loop as the hero scrolls in and out, without tearing down the WebGL
+    // context: rebuilding it (shader compile + texture upload) on every return caused a hitch.
+    loop.current = {
+      start: () => {
+        if (raf) return;
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      },
+      stop: () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      },
+    };
+    if (inViewRef.current) loop.current.start();
     return () => {
       cancelAnimationFrame(raf);
+      loop.current = null;
       if (gl) {
         gl.deleteTexture(tex);
         gl.deleteProgram(prog);
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [box.w, box.h, glOk, inView, reduced, grid, pal, points, tour, tourEvery, maxAct, select]);
+  }, [box.w, box.h, glOk, reduced, grid, pal, points, tour, tourEvery, maxAct, select]);
+
+  useEffect(() => {
+    inViewRef.current = inView;
+    if (inView) loop.current?.start();
+    else loop.current?.stop();
+  }, [inView]);
 
 
   // ── input ──

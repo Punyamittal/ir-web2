@@ -267,7 +267,8 @@ export default function GlobeCanvas({
     const canvas = canvasRef.current;
     if (!canvas || width < 2 || height < 2) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // 1.5x is visually the same for a dotted globe and draws ~45% fewer pixels than 2x.
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     canvas.style.width = `${width}px`;
@@ -416,6 +417,13 @@ export default function GlobeCanvas({
       if (frame % (spin ? 12 : 6) === 0) onFrameRef.current?.();
     };
 
+    // Skip frames where nothing the paint reads has changed (paused globe, settled country view),
+    // so the canvas doesn't redraw thousands of dots 60 times a second for an identical picture.
+    let lastKey: unknown[] = [];
+    let settled = true;
+    const sameAsLast = (key: unknown[]) =>
+      key.length === lastKey.length && key.every((v, i) => v === lastKey[i]);
+
     const loop = () => {
       if (disposed) return;
       if (inViewRef.current) {
@@ -427,7 +435,21 @@ export default function GlobeCanvas({
         } else {
           rot = [...rotateRef.current];
         }
-        paint();
+        const { width: w, height: h } = sizeRef.current;
+        const detail = detailRef.current;
+        const key = [
+          w, h, morphRef.current, rot[0], rot[1], rot[2],
+          detail.feature, detail.focus, focusRef.current, coarseFeatRef.current, ink,
+        ];
+        if (!sameAsLast(key)) {
+          lastKey = key;
+          settled = false;
+          paint();
+        } else if (!settled) {
+          // one last marker sync so markers match the final frame
+          settled = true;
+          onFrameRef.current?.();
+        }
       }
       raf = requestAnimationFrame(loop);
     };

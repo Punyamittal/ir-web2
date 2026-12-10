@@ -41,7 +41,10 @@ function samplePath(
 }
 
 export default function StudentJourney() {
-  const { eyebrow, heading, steps } = journeyContent;
+  const { eyebrow, heading, tracks } = journeyContent;
+  const [trackId, setTrackId] = useState(tracks[0].id);
+  const track = tracks.find((t) => t.id === trackId) ?? tracks[0];
+  const steps = track.steps;
   const ref = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const reduce = useReducedMotion();
@@ -81,6 +84,32 @@ export default function StudentJourney() {
             align="center"
           />
         </Reveal>
+
+        <div
+          className="mt-10 flex flex-wrap justify-center gap-3"
+          role="tablist"
+          aria-label="Choose a program journey"
+        >
+          {tracks.map((t) => {
+            const on = t.id === track.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setTrackId(t.id)}
+                className={`border px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] transition ${
+                  on
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line-strong text-heading hover:border-accent"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="relative mt-16 hidden md:block">
           <svg

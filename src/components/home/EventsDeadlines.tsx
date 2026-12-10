@@ -2,9 +2,148 @@
 
 import { eventsContent } from "@/data/home";
 import { displayText } from "@/lib/display-text";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
 import SectionHeading from "./SectionHeading";
 import { Reveal, RevealItem } from "./Reveal";
+
+function PastEventsCarousel() {
+  const { pastEvents } = eventsContent;
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  /** "View all events": swap the carousel for a grid of every event. */
+  const [expanded, setExpanded] = useState(false);
+
+  const toggleAll = () => {
+    const next = !expanded;
+    setExpanded(next);
+    // Collapsing shortens the page a lot: bring the heading back so the reader isn't lost.
+    if (!next) headRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const step = useCallback((dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-past-card]");
+    const amount = card ? card.offsetWidth + 24 : el.clientWidth * 0.8;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    if (dir === 1 && atEnd) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      el.scrollBy({ left: dir * amount, behavior: "smooth" });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (paused || expanded) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => step(1), 4500);
+    return () => window.clearInterval(id);
+  }, [paused, expanded, step]);
+
+  return (
+    <div className="mt-16 scroll-mt-24" ref={headRef}>
+      <div className="flex items-end justify-between gap-4 border-b border-line pb-3">
+        <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em] text-fg-muted">
+          Previous events · {pastEvents.length}
+        </p>
+        <div className={`flex gap-2 ${expanded ? "invisible" : ""}`}>
+          {([-1, 1] as const).map((dir) => (
+            <button
+              key={dir}
+              type="button"
+              onClick={() => step(dir)}
+              aria-label={dir === -1 ? "Previous event" : "Next event"}
+              className="flex size-9 items-center justify-center border border-line-strong font-[family-name:var(--font-mono)] text-sm text-heading transition hover:bg-accent hover:text-on-accent"
+            >
+              {dir === -1 ? "←" : "→"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        className={
+          expanded
+            ? "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            : "mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        }
+        aria-label="Previous events"
+      >
+        {pastEvents.map((ev) => (
+          <figure
+            key={ev.id}
+            data-past-card
+            className={`border border-line-strong bg-card ${
+              expanded ? "" : "w-[min(85vw,360px)] shrink-0 snap-start"
+            }`}
+          >
+            <div className="relative aspect-[3/2] overflow-hidden border-b border-line">
+              {ev.imageUrl ? (
+                <Image
+                  src={ev.imageUrl}
+                  alt={displayText(ev.title)}
+                  fill
+                  // eager: loaded behind the splash so the carousel is ready when the site opens
+                  loading="eager"
+                  sizes="(max-width: 640px) 85vw, 360px"
+                  className="object-cover"
+                />
+              ) : (
+                // No photo yet: a poster-style tile with the date and event name.
+                <div
+                  aria-hidden
+                  className="surface-blue flex h-full flex-col justify-between p-5 text-white"
+                >
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-[family-name:var(--font-display)] text-5xl font-medium leading-none">
+                      {ev.day}
+                    </span>
+                    <span className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.18em] text-white/70">
+                      {ev.month} 2026
+                    </span>
+                  </div>
+                  <p className="font-[family-name:var(--font-display)] text-2xl font-medium leading-tight">
+                    {ev.title}
+                  </p>
+                </div>
+              )}
+            </div>
+            <figcaption className="p-4">
+              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-cobalt-500">
+                {ev.date} · {ev.organiser}
+              </p>
+              <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-medium leading-snug text-heading">
+                {displayText(ev.title)}
+              </p>
+              {ev.guest && (
+                <p className="mt-2 text-sm leading-snug text-fg-muted">
+                  <span className="text-heading">Guest:</span> {ev.guest}
+                </p>
+              )}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={toggleAll}
+        aria-expanded={expanded}
+        className="mt-10 inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.14em] text-accent ink-underline"
+      >
+        {expanded ? "Show fewer events ↑" : "View all events →"}
+      </button>
+    </div>
+  );
+}
 
 function useCountdown(iso: string) {
   const [parts, setParts] = useState({ d: 0, h: 0, m: 0 });
@@ -147,12 +286,7 @@ export default function EventsDeadlines() {
           </Reveal>
         </div>
 
-        <a
-          href="#events"
-          className="mt-10 inline-block font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.14em] text-accent ink-underline"
-        >
-          View all events →
-        </a>
+        <PastEventsCarousel />
       </div>
     </section>
   );

@@ -4,7 +4,6 @@ import {
   EventsDeadlines,
   FAQ,
   ImpactStrip,
-  ScrollProgress,
   StudentStories,
 } from "@/components/home";
 import HeroAtlas from "@/components/home/HeroAtlas";
@@ -32,11 +31,9 @@ const StudentJourney = dynamic(
 export default function Home() {
   return (
     <>
-      {/* No splash gate: the page is prerendered, so it shows as soon as the HTML arrives
-          instead of waiting behind a loader for all the JavaScript to download and run. */}
+      {/* The splash (SplashLoader in layout.tsx) is only an overlay: this page still renders and
+          hydrates underneath it, so the loader never delays the content itself. */}
       <main className="bg-white">
-        <ScrollProgress />
-
         {/* Hero — pixel atlas of our partners. svh: stable on phones (100vh grows and shrinks
             with the address bar and makes the hero jump). */}
         <div
