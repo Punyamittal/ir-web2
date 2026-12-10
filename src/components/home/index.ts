@@ -2,6 +2,7 @@ export { default as About } from "./About";
 export { default as EventsDeadlines } from "./EventsDeadlines";
 export { default as FAQ } from "./FAQ";
 export { default as HeroExtras } from "./HeroExtras";
+export { default as ImmigrationCompliance } from "./ImmigrationCompliance";
 export { default as ImpactStrip } from "./ImpactStrip";
 export { default as Programs } from "./Programs";
 export { default as ScrollProgress } from "./ScrollProgress";

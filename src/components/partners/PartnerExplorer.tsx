@@ -19,7 +19,7 @@ import {
   partnerStats,
 } from "./aggregate";
 import Breadcrumbs from "./Breadcrumbs";
-import GlobeCanvas, { getCountryFeature } from "./GlobeCanvas";
+import GlobeCanvas, { getCountryFeature, type MapView } from "./GlobeCanvas";
 import MapCampusGallery from "./MapCampusGallery";
 import MapMarkers from "./MapMarkers";
 import PartnerPanel from "./PartnerPanel";
@@ -31,6 +31,18 @@ import { usePartnerClusters } from "./usePartnerClusters";
  * Interactive partner explorer: World → Country → College.
  * Only one LOD of markers is shown at a time so the globe never clutters.
  */
+/** Deepest country-map zoom (×4096 the fitted view ≈ street level for most countries). */
+const MAX_MAP_SCALE = 4096;
+
+/**
+ * Supercluster zoom matching what is on screen: its zoom z means a 256·2^z px wide world,
+ * and a d3 mercator of scale k draws the world 2πk px wide.
+ */
+function clusterZoom(view: MapView | null): number {
+  if (!view) return 5;
+  return Math.max(0, Math.log2((2 * Math.PI * view.scale) / 256));
+}
+
 export default function PartnerExplorer() {
   const reduceMotion = useReducedMotion();
   const router = useRouter();
@@ -42,9 +54,14 @@ export default function PartnerExplorer() {
   const [partnerId, setPartnerId] = useState<string | null>(null);
   const [rotate, setRotate] = useState<[number, number, number]>([0, -12, 0]);
   const [morph, setMorph] = useState(0);
-  const [mapZoom, setMapZoom] = useState(4);
+  // Country-map zoom: 1 = whole country fitted; center null = fitted center
+  const [mapScale, setMapScale] = useState(1);
+  const [mapCenter, setMapCenter] = useState<[number, number] | null>(null);
+  const viewRef = useRef<MapView | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
+  // Mouse over the globe stops the spin (touch has no hover, so it keeps spinning)
+  const [hovering, setHovering] = useState(false);
   const draggingRef = useRef(false);
   const [inView, setInView] = useState(true);
   const [size, setSize] = useState({ w: 640, h: 520 });
@@ -62,6 +79,14 @@ export default function PartnerExplorer() {
     | null
   >(null);
   const dragRef = useRef<{ x: number; y: number; rot: [number, number, number] } | null>(null);
+  const panRef = useRef<{
+    x: number;
+    y: number;
+    invert: MapView["invert"];
+    cx: number;
+    cy: number;
+    moved: boolean;
+  } | null>(null);
   const morphAnim = useRef<number | null>(null);
   const markersSig = useRef("");
   const rotateLive = useRef(rotate);
@@ -174,7 +199,8 @@ export default function PartnerExplorer() {
   const goWorld = useCallback(() => {
     setPartnerId(null);
     setCountryCode(null);
-    setMapZoom(4);
+    setMapScale(1);
+    setMapCenter(null);
     setPaused(false);
     animateMorph(0);
     pushUrl({ country: null, partner: null });
@@ -189,7 +215,8 @@ export default function PartnerExplorer() {
       }
       setPartnerId(null);
       setCountryCode(code);
-      setMapZoom(5);
+      setMapScale(1);
+      setMapCenter(null);
       setPaused(true);
       animateMorph(1);
       pushUrl({ country: code, partner: null });
@@ -209,7 +236,8 @@ export default function PartnerExplorer() {
         setRotate([-p.lng, -p.lat, 0]);
       }
       setPartnerId(id);
-      setMapZoom(12);
+      setMapScale(1);
+      setMapCenter(null);
       setPaused(true);
       setSheet("full");
       if (morph < 0.9) animateMorph(1);
@@ -303,7 +331,8 @@ export default function PartnerExplorer() {
 
     // L1/L2 — supercluster over country partners
     const bbox: [number, number, number, number] = [-180, -85, 180, 85];
-    const clusters = getClusters(bbox, mapZoom);
+    const zoom = clusterZoom(viewRef.current);
+    const clusters = getClusters(bbox, Math.min(16, zoom));
     const next: ScreenMarker[] = [];
 
     for (const f of clusters) {
@@ -319,7 +348,8 @@ export default function PartnerExplorer() {
 
       if (props.cluster && props.cluster_id != null) {
         // Same-campus spiderfy when max zoom
-        if (mapZoom >= 14) {
+        // (also at max zoom, which very large countries reach before cluster zoom 16)
+        if (zoom >= 16 || mapScale >= MAX_MAP_SCALE) {
           const leaves = getLeaves(props.cluster_id);
           const n = leaves.length;
           leaves.forEach((leaf, i) => {
@@ -381,12 +411,40 @@ export default function PartnerExplorer() {
     getClusters,
     getExpansionZoom,
     getLeaves,
-    mapZoom,
+    mapScale,
     morph,
   ]);
+  // Re-place markers when what they depend on changes without a canvas repaint (e.g. filter)
+  useEffect(() => {
+    rebuildMarkers();
+  }, [rebuildMarkers]);
+
+  // ——— Country-map zoom ———
+  const zoomBy = useCallback(
+    (factor: number, center?: [number, number]) => {
+      const next = Math.min(MAX_MAP_SCALE, Math.max(1, mapScale * factor));
+      setMapScale(next);
+      if (next === 1) setMapCenter(null);
+      else if (center) setMapCenter(center);
+    },
+    [mapScale],
+  );
 
   // Drag to rotate (globe only) — uses live spin angle so drag starts from the current view
   const onPointerDown = (e: React.PointerEvent) => {
+    if (morph > 0.9 && !selected && viewRef.current) {
+      const { w, h } = size;
+      const view = viewRef.current;
+      panRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        invert: view.invert,
+        cx: w / 2,
+        cy: h / 2,
+        moved: false,
+      };
+      return;
+    }
     if (morph > 0.2) return;
     draggingRef.current = true;
     setPaused(true);
@@ -400,6 +458,19 @@ export default function PartnerExplorer() {
   // Pointer events can fire several times per frame; commit at most one rotation per frame
   const dragFrame = useRef(0);
   const onPointerMove = (e: React.PointerEvent) => {
+    const pan = panRef.current;
+    if (pan) {
+      const dx = e.clientX - pan.x;
+      const dy = e.clientY - pan.y;
+      if (!pan.moved && Math.hypot(dx, dy) < 4) return;
+      if (!pan.moved) {
+        pan.moved = true;
+        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      }
+      const c = pan.invert(pan.cx - dx, pan.cy - dy);
+      if (c) setMapCenter(c);
+      return;
+    }
     if (!dragRef.current) return;
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
@@ -418,6 +489,10 @@ export default function PartnerExplorer() {
   };
   useEffect(() => () => cancelAnimationFrame(dragFrame.current), []);
   const onPointerUp = () => {
+    if (panRef.current) {
+      panRef.current = null;
+      return;
+    }
     if (dragRef.current) {
       setRotate([...rotateLive.current] as [number, number, number]);
     }
@@ -425,6 +500,18 @@ export default function PartnerExplorer() {
     draggingRef.current = false;
     // Always resume world spin after drag
     if (!countryCode) setPaused(false);
+  };
+
+  const onPointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    // GlobeCanvas falls back to the rotate prop when it stops spinning: hand it the live angle
+    // first so the globe freezes where it is instead of jumping back.
+    setRotate([...rotateLive.current] as [number, number, number]);
+    setHovering(true);
+  };
+  const onPointerLeave = () => {
+    setHovering(false);
+    onPointerUp();
   };
 
   const onSelectMarker = (m: ScreenMarker) => {
@@ -435,9 +522,11 @@ export default function PartnerExplorer() {
       const top = [...mk.countries].sort((a, b) => b.count - a.count)[0];
       if (top) goCountry(top.countryCode);
     } else if (mk.kind === "cluster") {
-      setMapZoom(mk.expansionZoom);
+      // Zoom in just far enough for this cluster to split, centred on it
+      const z = clusterZoom(viewRef.current);
+      zoomBy(Math.max(2, 2 ** (mk.expansionZoom - z + 0.05)), [mk.lng, mk.lat]);
     } else if (mk.kind === "city") {
-      setMapZoom((z) => Math.min(16, z + 2));
+      zoomBy(4, [mk.lng, mk.lat]);
     } else if (mk.kind === "partner") {
       goPartner(mk.data.id);
     }
@@ -569,8 +658,8 @@ export default function PartnerExplorer() {
             crumbs={crumbs}
             onBackGlobe={goWorld}
             showZoom={!!countryCode}
-            onZoomIn={() => setMapZoom((z) => Math.min(16, z + 1))}
-            onZoomOut={() => setMapZoom((z) => Math.max(3, z - 1))}
+            onZoomIn={() => zoomBy(2)}
+            onZoomOut={() => zoomBy(0.5)}
           />
         </div>
 
@@ -582,7 +671,8 @@ export default function PartnerExplorer() {
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
+            onPointerEnter={onPointerEnter}
+            onPointerLeave={onPointerLeave}
           >
             <GlobeCanvas
               width={size.w}
@@ -593,10 +683,14 @@ export default function PartnerExplorer() {
               focusLng={selected?.lng ?? null}
               focusLat={selected?.lat ?? null}
               autoRotate={!countryCode}
-              paused={paused || !!selected}
+              paused={paused || hovering || !!selected}
               reduceMotion={!!reduceMotion}
               inView={inView && !selected}
               projectRef={projectRef}
+              mapScale={mapScale}
+              mapCenterLng={mapCenter?.[0] ?? null}
+              mapCenterLat={mapCenter?.[1] ?? null}
+              viewRef={viewRef}
               onFrame={rebuildMarkers}
               onRotate={(r) => {
                 rotateLive.current = r;
@@ -616,7 +710,7 @@ export default function PartnerExplorer() {
                 onSelect={onSelectMarker}
                 onHover={setHoverId}
                 // GlobeCanvas reports positions every 12 frames while spinning, 6 otherwise
-                glideMs={reduceMotion ? 0 : !countryCode && !paused ? 200 : 100}
+                glideMs={reduceMotion ? 0 : !countryCode && !paused && !hovering ? 200 : 100}
               />
             ) : (
               <MapCampusGallery

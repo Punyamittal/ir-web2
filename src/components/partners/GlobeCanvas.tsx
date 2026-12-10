@@ -55,6 +55,17 @@ type GlobeCanvasProps = {
   >;
   onFrame?: () => void;
   onRotate?: (rotate: [number, number, number]) => void;
+  /** Country-map zoom (1 = fitted) and center; primitives so the paint loop isn't remounted. */
+  mapScale?: number;
+  mapCenterLng?: number | null;
+  mapCenterLat?: number | null;
+  /** Live country-map view: mercator scale (px per radian) and screen → [lng, lat]. */
+  viewRef?: MutableRefObject<MapView | null>;
+};
+
+export type MapView = {
+  scale: number;
+  invert: (x: number, y: number) => [number, number] | null;
 };
 
 function getCountryFeature110(countryCode: string): GeoJSON.Feature | null {
@@ -116,6 +127,10 @@ export default function GlobeCanvas({
   projectRef,
   onFrame,
   onRotate,
+  mapScale = 1,
+  mapCenterLng = null,
+  mapCenterLat = null,
+  viewRef,
 }: GlobeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rotateRef = useRef(rotate);
@@ -126,6 +141,11 @@ export default function GlobeCanvas({
   const inViewRef = useRef(inView);
   const reduceMotionRef = useRef(reduceMotion);
   const sizeRef = useRef({ width, height });
+  const viewStateRef = useRef<{ scale: number; center: [number, number] | null }>({
+    scale: mapScale,
+    center: mapCenterLng != null && mapCenterLat != null ? [mapCenterLng, mapCenterLat] : null,
+  });
+  const viewRefRef = useRef(viewRef);
   const countryCodeRef = useRef(countryCode);
   const focusRef = useRef<{ lng: number; lat: number } | null>(
     focusLng != null && focusLat != null ? { lng: focusLng, lat: focusLat } : null,
@@ -178,6 +198,15 @@ export default function GlobeCanvas({
   useEffect(() => {
     sizeRef.current = { width, height };
   }, [width, height]);
+  useEffect(() => {
+    viewStateRef.current = {
+      scale: mapScale,
+      center: mapCenterLng != null && mapCenterLat != null ? [mapCenterLng, mapCenterLat] : null,
+    };
+  }, [mapScale, mapCenterLng, mapCenterLat]);
+  useEffect(() => {
+    viewRefRef.current = viewRef;
+  }, [viewRef]);
   useEffect(() => {
     countryCodeRef.current = countryCode;
     coarseFeatRef.current = coarseFeat;
@@ -303,8 +332,15 @@ export default function GlobeCanvas({
         rotate: rot,
         countryFeature,
         focusFeature: detail.focus,
+        view: viewStateRef.current,
       };
       const { ortho, merc } = makeProjections(w, h, state);
+      if (viewRefRef.current) {
+        viewRefRef.current.current = {
+          scale: merc.scale(),
+          invert: (x, y) => (merc.invert?.([x, y]) as [number, number] | null) ?? null,
+        };
+      }
       const flat = m > 0.55 ? merc : ortho;
 
       projectRef.current = (lon, lat) =>
@@ -440,6 +476,7 @@ export default function GlobeCanvas({
         const key = [
           w, h, morphRef.current, rot[0], rot[1], rot[2],
           detail.feature, detail.focus, focusRef.current, coarseFeatRef.current, ink,
+          viewStateRef.current,
         ];
         if (!sameAsLast(key)) {
           lastKey = key;

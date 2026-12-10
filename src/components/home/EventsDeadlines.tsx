@@ -4,6 +4,7 @@ import { eventsContent } from "@/data/home";
 import { displayText } from "@/lib/display-text";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import PhotoLightbox from "./PhotoLightbox";
 import SectionHeading from "./SectionHeading";
 import { Reveal, RevealItem } from "./Reveal";
 
@@ -14,6 +15,14 @@ function PastEventsCarousel() {
   const [paused, setPaused] = useState(false);
   /** "View all events": swap the carousel for a grid of every event. */
   const [expanded, setExpanded] = useState(false);
+  /** Open photo gallery: which event, which photo. */
+  const [gallery, setGallery] = useState<{ id: string; index: number } | null>(null);
+  const galleryEvent = gallery ? pastEvents.find((e) => e.id === gallery.id) : undefined;
+  const closeGallery = useCallback(() => setGallery(null), []);
+  const setGalleryIndex = useCallback(
+    (index: number) => setGallery((g) => (g ? { ...g, index } : g)),
+    [],
+  );
 
   const toggleAll = () => {
     const next = !expanded;
@@ -36,11 +45,11 @@ function PastEventsCarousel() {
   }, []);
 
   useEffect(() => {
-    if (paused || expanded) return;
+    if (paused || expanded || gallery) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => step(1), 4500);
     return () => window.clearInterval(id);
-  }, [paused, expanded, step]);
+  }, [paused, expanded, gallery, step]);
 
   return (
     <div className="mt-16 scroll-mt-24" ref={headRef}>
@@ -86,7 +95,26 @@ function PastEventsCarousel() {
             }`}
           >
             <div className="relative aspect-[3/2] overflow-hidden border-b border-line">
-              {ev.imageUrl ? (
+              {ev.imageUrl && ev.photos?.length ? (
+                <button
+                  type="button"
+                  onClick={() => setGallery({ id: ev.id, index: 0 })}
+                  aria-label={`View ${ev.photos.length} photos from ${displayText(ev.title)}`}
+                  className="group absolute inset-0 block"
+                >
+                  <Image
+                    src={ev.imageUrl}
+                    alt=""
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 640px) 85vw, 360px"
+                    className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute right-3 bottom-3 bg-black/70 px-2 py-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-white">
+                    {ev.photos.length} photos
+                  </span>
+                </button>
+              ) : ev.imageUrl ? (
                 <Image
                   src={ev.imageUrl}
                   alt={displayText(ev.title)}
@@ -123,11 +151,23 @@ function PastEventsCarousel() {
               <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-medium leading-snug text-heading">
                 {displayText(ev.title)}
               </p>
+              {ev.summary && (
+                <p className="mt-2 text-sm leading-snug text-fg-muted">{ev.summary}</p>
+              )}
               {ev.guest && (
                 <p className="mt-2 text-sm leading-snug text-fg-muted">
                   <span className="text-heading">Guest:</span> {ev.guest}
                 </p>
               )}
+              {ev.photos?.length ? (
+                <button
+                  type="button"
+                  onClick={() => setGallery({ id: ev.id, index: 0 })}
+                  className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-accent ink-underline"
+                >
+                  View photos →
+                </button>
+              ) : null}
             </figcaption>
           </figure>
         ))}
@@ -141,6 +181,16 @@ function PastEventsCarousel() {
       >
         {expanded ? "Show fewer events ↑" : "View all events →"}
       </button>
+
+      {galleryEvent?.photos && gallery && (
+        <PhotoLightbox
+          title={displayText(galleryEvent.title)}
+          photos={galleryEvent.photos}
+          index={gallery.index}
+          onIndex={setGalleryIndex}
+          onClose={closeGallery}
+        />
+      )}
     </div>
   );
 }

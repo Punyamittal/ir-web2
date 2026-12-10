@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { irContacts } from "@/data/home";
 
 const primaryLinks = [
   { href: "#about", label: "About" },
   { href: "#partners", label: "Partners" },
   { href: "#programs", label: "Programs" },
   { href: "#journey", label: "Journey" },
+  { href: "#immigration", label: "Immigration" },
   { href: "#stories", label: "Stories" },
   { href: "#events", label: "Events" },
   { href: "#faq", label: "FAQ" },
@@ -17,7 +19,7 @@ const socials = [
   { href: "#", label: "Instagram" },
   { href: "#", label: "LinkedIn" },
   { href: "#", label: "YouTube" },
-  { href: "mailto:ir.office@vit.ac.in", label: "Email" },
+  { href: "mailto:chennai.globaladmissions@vit.ac.in", label: "Email" },
 ];
 
 type FooterProps = {
@@ -87,6 +89,9 @@ export default function Footer({
             <div className="min-w-0 md:justify-self-end md:pt-1 lg:max-w-[17.5rem] lg:pr-2">
               <address className="not-italic font-[family-name:var(--font-mono)] text-[11px] uppercase leading-[1.75] tracking-[0.06em] text-fg-muted">
                 <p className="whitespace-nowrap text-fg">
+                  Admin Block, 2nd Floor
+                </p>
+                <p className="whitespace-nowrap">
                   Vandalur–Kelambakkam Road
                 </p>
                 <p className="whitespace-nowrap">
@@ -94,18 +99,18 @@ export default function Footer({
                 </p>
                 <p className="mt-4 normal-case tracking-normal">
                   <a
-                    href="mailto:ir.office@vit.ac.in"
+                    href="mailto:chennai.globaladmissions@vit.ac.in"
                     className="text-fg underline underline-offset-4 decoration-line hover:decoration-fg focus-visible:decoration-fg"
                   >
-                    ir.office@vit.ac.in
+                    chennai.globaladmissions@vit.ac.in
                   </a>
                 </p>
                 <p className="mt-1.5">
                   <a
-                    href="tel:+914439931555"
+                    href="tel:+914439931686"
                     className="text-fg-muted hover:text-fg focus-visible:text-fg"
                   >
-                    +91 44 3993 1555
+                    +91 44 3993 1686
                   </a>
                 </p>
                 <p className="mt-1.5 whitespace-nowrap">
@@ -131,7 +136,39 @@ export default function Footer({
             </div>
           </div>
 
-          <div className="mt-12 border-t border-line pt-5 sm:mt-14 sm:pt-6">
+          <div className="mt-12 border-t border-line pt-6 sm:mt-14">
+            <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-fg-muted">
+              Contact the Office of International Relations
+            </p>
+            <ul className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:max-w-3xl">
+              {irContacts.people.map((p) => (
+                <li key={p.email} className="min-w-0">
+                  <p className="font-[family-name:var(--font-display)] text-lg font-medium text-heading">
+                    {p.name}
+                  </p>
+                  <p className="mt-0.5 text-sm text-fg/80">{p.title}</p>
+                  <p className="mt-2 font-[family-name:var(--font-mono)] text-[11px] leading-[1.75] tracking-[0.06em]">
+                    {p.phone && (
+                      <a
+                        href={p.phoneHref}
+                        className="block text-fg-muted hover:text-fg focus-visible:text-fg"
+                      >
+                        {p.phone}
+                      </a>
+                    )}
+                    <a
+                      href={`mailto:${p.email}`}
+                      className="break-all text-fg underline underline-offset-4 decoration-line hover:decoration-fg focus-visible:decoration-fg"
+                    >
+                      {p.email}
+                    </a>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-10 border-t border-line pt-5 sm:pt-6">
             <div className="flex flex-col gap-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-fg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-6">
               <p className="min-w-0">
                 © 2026 VIT Chennai — Office of International Relations

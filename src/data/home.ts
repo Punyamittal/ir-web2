@@ -8,10 +8,132 @@ export const chapters = [
   { id: "partners", label: "02", title: "Partners" },
   { id: "programs", label: "03", title: "Programs" },
   { id: "journey", label: "04", title: "Journey" },
-  { id: "stories", label: "05", title: "Stories" },
-  { id: "events", label: "06", title: "Events" },
-  { id: "faq", label: "07", title: "FAQ" },
+  { id: "immigration", label: "05", title: "Immigration" },
+  { id: "stories", label: "06", title: "Stories" },
+  { id: "events", label: "07", title: "Events" },
+  { id: "faq", label: "08", title: "FAQ" },
 ] as const;
+
+/** Official IR contacts (from the IR office's immigration compliance notice). */
+export const irContacts = {
+  office: {
+    name: "Office of International Relations",
+    phone: "+91 44 3993 1686",
+    phoneHref: "tel:+914439931686",
+    email: "chennai.globaladmissions@vit.ac.in",
+    address: [
+      "Admin Block, 2nd Floor, VIT Chennai",
+      "Vandalur–Kelambakkam Road, Chennai 600127",
+    ],
+  },
+  people: [
+    {
+      name: "Dr. Subaji M",
+      title: "Director, Global Engagement, Office of International Relations",
+      phone: "+91 44 3993 1038",
+      phoneHref: "tel:+914439931038",
+      email: "chennai.dirge@vit.ac.in",
+    },
+    {
+      name: "Dr. Reena Monica P",
+      title: "Deputy Director, Office of International Relations",
+      email: "chennai.dydirectorir@vit.ac.in",
+    },
+  ] as { name: string; title: string; phone?: string; phoneHref?: string; email: string }[],
+};
+
+export const immigrationContent = {
+  eyebrow: "Chapter 04 — Immigration compliance",
+  heading: ["Your stay in India", "begins with registration."],
+  intro: [
+    "Every international student at VIT Chennai, including Overseas Citizen of India (OCI) cardholders, must complete immigration formalities. These are legal requirements under Indian law. They keep your stay valid, protect your visa status, and let the University support you if you need help.",
+    "To study at VIT Chennai, you must hold a valid passport (with at least 6 months of validity remaining) and a valid student visa, or an OCI/PIO card where applicable. Students cannot study on a tourist visa or any other visa type.",
+    "The Office of International Relations (IR) guides you through each step.",
+  ],
+  registrations: [
+    {
+      id: "form-ii",
+      name: "Form-II",
+      alias: "Form S",
+      what: "Registers you as an enrolled student with the authorities. Filed by the University through the portal. Your academic status is updated every three months and the form is closed when your course ends.",
+      deadline: "Within 14 days of arrival",
+    },
+    {
+      id: "form-iii",
+      name: "Form-III",
+      alias: "Form C",
+      what: "Records where you are staying in India. Submitted by your accommodation provider: the University for on-campus students (Hostellers), your landlord or PG owner for off-campus students (Day Scholars).",
+      deadline: "Within 24 hours of arrival",
+    },
+    {
+      id: "frro",
+      name: "FRRO registration",
+      what: "Registration with the Foreigners Regional Registration Office through the online e-FRRO portal. OCI/PIO card holders are exempt from this process.",
+      deadline: "Within 14 days of arrival",
+    },
+    {
+      id: "form-g",
+      name: "Form G",
+      alias: "Research Project Form",
+      what: "For PhD and other research scholars only. Describes the research project and your guide, and is signed by the University. The FRRO asks for it during registration, along with the research synopsis.",
+      deadline: "Along with FRRO registration, within 14 days of arrival",
+    },
+  ] as { id: string; name: string; alias?: string; what: string; deadline: string }[],
+  registrationNotes: [
+    "Late FRRO registration can result in fines. Nationals of Nepal and Bhutan are exempt from some of these requirements.",
+    "OCI or PIO cardholders who wish to do research in India need special permission from the Ministry of Home Affairs.",
+  ],
+  legal: {
+    title: "The legal framework",
+    intro:
+      "In December 2025, the Department of Higher Education, Ministry of Education, issued an Office Memorandum, circulated through the University Grants Commission (UGC), on compliance by Higher Education Institutions under the new Immigration and Foreigners Act, 2025 and the Immigration and Foreigners Rules, 2025.",
+    points: [
+      {
+        label: "Section 9 of the Act",
+        text: "requires every university and educational institution admitting a foreigner to furnish information about that student to the Registration Officer, in the manner prescribed.",
+      },
+      {
+        label: "Rule 16 of the Rules",
+        text: "requires institutions to report enrolled foreign students electronically in Form-II (Form S) through the designated online portal. This applies to OCI cardholders as well.",
+      },
+      {
+        label: "Accommodation reporting, Form-III (Form C),",
+        text: "is submitted in addition for students housed in a hostel or other accommodation.",
+      },
+    ],
+    outro:
+      "VIT Chennai is therefore legally obliged to report every international student, and your cooperation with the steps below makes that possible.",
+  },
+  whyItMatters: [
+    { label: "Legal stay", text: "registration confirms your presence in India is lawful and documented." },
+    { label: "Visa extensions and renewals", text: "an incomplete registration history can block renewals." },
+    { label: "Avoiding penalties", text: "late registration can mean fines or other complications." },
+    { label: "Safety and support", text: "registered students can be located and assisted in an emergency." },
+    { label: "Smooth travel", text: "valid records prevent problems at immigration when you leave or re-enter India." },
+  ],
+  visaCategories: [
+    { code: "S1", purpose: "Higher studies (UG, PG)" },
+    { code: "S2", purpose: "School students" },
+    { code: "S3", purpose: "Short-term courses and summer programmes" },
+    { code: "S4", purpose: "Research (PhD)" },
+    { code: "S5", purpose: "Internship" },
+  ],
+  visaNote:
+    "Students on a student visa may only study in India and may not take up other activities.",
+  renewals: [
+    "Begin renewal at least one month before your visa or registration expires.",
+    "Change of address: report it to IR immediately.",
+    "Absence of more than 24 hours from your registered residence may require your Form-III to be exited and re-entered on return. Inform IR before you travel.",
+  ],
+  frro: {
+    note: "FRRO registration is completed online through the e-FRRO portal. The office address is given here for your reference.",
+    address: [
+      "Foreigners Regional Registration Office (FRRO), Chennai",
+      "Shastri Bhawan Annexe, 26 Haddows Road",
+      "Nungambakkam, Chennai 600006",
+    ],
+  },
+};
 
 export const impactStats = [
   { id: "partners", value: 300, suffix: "+", label: "Partner Universities" },
@@ -54,7 +176,7 @@ export const aboutContent = {
       title: "International Admissions",
       description:
         "Students from around the world choose VIT Chennai for its globally benchmarked curriculum, research-led campus, and a welcoming, multicultural community. Our advisors walk you through applications, scholarships, visas, FRRO registration, and housing, so you arrive ready to learn.",
-      points: ["UG & PG admissions", "Visa & FRRO support"],
+      points: ["UG & PG admissions", "Visa & FRRO support", "Immigration compliance"],
       icon: "globe" as const,
     },
     {
@@ -67,9 +189,9 @@ export const aboutContent = {
     },
   ],
   director: {
-    // PLACEHOLDER — replace photo, name, title, and quote
-    name: "Sample Director Name",
-    title: "Director, International Relations (Placeholder)",
+    // PLACEHOLDER — replace photo and quote (name and title are official)
+    name: "Dr. Subaji M",
+    title: "Director, Global Engagement, Office of International Relations",
     quote:
       "PLACEHOLDER: Our door is open to every student ready to learn beyond borders — Chennai is your launchpad.",
     photoUrl: "https://i.pravatar.cc/160?img=60",
@@ -146,7 +268,7 @@ export const programsContent = {
       route: "From the World → MAA Chennai",
       duration: "Full degree",
       class: "UG / PG",
-      href: "#contact", // TODO: admissions page
+      href: "#immigration", // TODO: admissions page
     },
   ],
 };
@@ -237,7 +359,7 @@ export const journeyContent = {
 };
 
 export const storiesContent = {
-  eyebrow: "Chapter 04 — Voices from abroad",
+  eyebrow: "Chapter 05 — Voices from abroad",
   heading: ["Stories that started", "right here."],
   items: [
     {
@@ -304,7 +426,7 @@ export const storiesContent = {
 };
 
 export const eventsContent = {
-  eyebrow: "Chapter 05 — What's happening",
+  eyebrow: "Chapter 06 — What's happening",
   heading: ["Upcoming events", "and deadlines."],
   events: [
     {
@@ -424,6 +546,37 @@ export const eventsContent = {
       title: "Korea Story Festival",
       organiser: "IR Office / KSIF",
     },
+    {
+      id: "p0",
+      day: "19",
+      month: "Feb",
+      date: "19 February 2026",
+      title: "Odyssey — A Culmination of Cultures",
+      organiser: "IR Office",
+      summary: "5 continents, 10 countries, 50 participants: one global stage of art.",
+      imageUrl: "/events/odyssey-2026/odyssey-01.jpg",
+      photos: [
+        { src: "/events/odyssey-2026/odyssey-01.jpg", alt: "Odyssey performers and guests in a group photo on stage", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-02.jpg", alt: "The Odyssey title screen: A Culmination of Cultures", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-03.jpg", alt: "A host addresses the audience", w: 1067, h: 1600 },
+        { src: "/events/odyssey-2026/odyssey-04.jpg", alt: "Masked dancers from Indonesia", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-05.jpg", alt: "Students from Tanzania performing a dance", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-06.jpg", alt: "A Japanese tea ceremony on stage", w: 1067, h: 1600 },
+        { src: "/events/odyssey-2026/odyssey-07.jpg", alt: "A diabolo act in front of the Japanese flag", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-08.jpg", alt: "A dancer twirls during the French performance", w: 1067, h: 1600 },
+        { src: "/events/odyssey-2026/odyssey-09.jpg", alt: "The French performance group in front of the French flag", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-10.jpg", alt: "Hosts introduce the next act", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-11.jpg", alt: "A fan dancer in traditional dress", w: 1067, h: 1600 },
+        { src: "/events/odyssey-2026/odyssey-12.jpg", alt: "Fan dancers in front of the Malaysian flag", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-13.jpg", alt: "A group dance in traditional costume", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-14.jpg", alt: "Dancers in front of the Sri Lankan flag", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-15.jpg", alt: "A classical dancer mid-leap", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-16.jpg", alt: "A dancer in traditional costume with a fanned skirt", w: 1067, h: 1600 },
+        { src: "/events/odyssey-2026/odyssey-17.jpg", alt: "A group of dancers in colourful traditional costume", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-18.jpg", alt: "Drummers in front of the Scottish flag", w: 1600, h: 1067 },
+        { src: "/events/odyssey-2026/odyssey-19.jpg", alt: "The audience cheers", w: 1600, h: 1067 },
+      ],
+    },
   ] as {
     id: string;
     day: string;
@@ -432,7 +585,10 @@ export const eventsContent = {
     title: string;
     organiser: string;
     guest?: string;
+    summary?: string;
     imageUrl?: string;
+    /** Gallery shown from the card; w/h are the file's pixel size. */
+    photos?: { src: string; alt: string; w: number; h: number }[];
   }[],
   news: [
     {
@@ -498,9 +654,27 @@ export const faqContent = {
     },
     {
       id: "q7",
-      question: "PLACEHOLDER: Who do I contact for inbound admissions?",
+      question: "Who do I contact for inbound admissions?",
       answer:
-        "PLACEHOLDER: Email the IR office (see Contact). Inbound advisors handle applications, housing, and FRRO orientation.",
+        "Email chennai.globaladmissions@vit.ac.in or call +91 44 3993 1686. The Office of International Relations (Admin Block, 2nd Floor) handles applications, housing, and immigration formalities.",
+    },
+    {
+      id: "q9",
+      question: "Which registrations must I complete after arriving in India?",
+      answer:
+        "Form-III (Form C) within 24 hours of arrival, filed by your accommodation provider; Form-II (Form S) within 14 days, filed by the University; and FRRO registration on the e-FRRO portal within 14 days. PhD and research scholars also need Form G. OCI/PIO cardholders are exempt from FRRO registration but are still reported in Form-II.",
+    },
+    {
+      id: "q10",
+      question: "Can I study at VIT Chennai on a tourist visa?",
+      answer:
+        "No. You need a valid passport with at least 6 months of validity and a student visa (S1–S5, depending on your programme), or an OCI/PIO card where applicable. A student visa allows study only, not other activities.",
+    },
+    {
+      id: "q11",
+      question: "What should I do before travelling away from my registered address?",
+      answer:
+        "Inform IR before you travel. An absence of more than 24 hours may require your Form-III to be exited and re-entered on return. Report any change of address to IR immediately, and start visa or registration renewals at least one month before they expire.",
     },
     {
       id: "q8",

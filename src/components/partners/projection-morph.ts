@@ -16,6 +16,11 @@ export type ProjectionState = {
   countryFeature?: GeoJSON.Feature | null;
   /** Optional tighter GeoJSON for campus zoom (Point/Polygon/bbox as Feature) */
   focusFeature?: GeoJSON.Feature | null;
+  /**
+   * Country-map zoom on top of the fitted view: scale 1 = whole country (or campus) fitted,
+   * center = [lng, lat] to put in the middle (null = the fitted center).
+   */
+  view?: { scale: number; center: [number, number] | null };
 };
 
 function easeInOutCubic(t: number) {
@@ -59,6 +64,19 @@ export function makeProjections(
       ],
       fitTarget,
     );
+  }
+
+  const view = state.view;
+  if (view && (view.scale !== 1 || view.center)) {
+    const center = view.center ?? merc.invert?.([width / 2, height / 2]) ?? null;
+    merc.scale(merc.scale() * view.scale);
+    if (center) {
+      const p = merc(center);
+      if (p) {
+        const [tx, ty] = merc.translate();
+        merc.translate([tx + width / 2 - p[0], ty + height / 2 - p[1]]);
+      }
+    }
   }
 
   return {

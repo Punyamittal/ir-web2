@@ -3,6 +3,7 @@ import {
   About,
   EventsDeadlines,
   FAQ,
+  ImmigrationCompliance,
   ImpactStrip,
   StudentStories,
 } from "@/components/home";
@@ -52,6 +53,7 @@ export default function Home() {
 
         <Programs />
         <StudentJourney />
+        <ImmigrationCompliance />
         <StudentStories />
         <EventsDeadlines />
         <FAQ />
